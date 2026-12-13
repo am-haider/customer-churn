@@ -1,5 +1,6 @@
 const form = document.getElementById('churnForm');
 const resultDiv = document.getElementById('result');
+const submitButton = form.querySelector('button[type="submit"]');
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -11,6 +12,14 @@ form.addEventListener('submit', async (e) => {
     Payment_Delay: parseInt(document.getElementById('delay').value)
   };
 
+  if (Number.isNaN(data.Payment_Delay) || data.Payment_Delay < 0) {
+    resultDiv.style.display = 'block';
+    resultDiv.className = 'result yes';
+    resultDiv.textContent = 'Please enter a payment delay of 0 or more days';
+    return;
+  }
+
+  submitButton.disabled = true;
   try {
     const response = await fetch('/predict', {
       method: 'POST',
@@ -18,7 +27,14 @@ form.addEventListener('submit', async (e) => {
       body: JSON.stringify(data)
     });
 
-    const result = await response.json();
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      resultDiv.style.display = 'block';
+      resultDiv.className = 'result yes';
+      resultDiv.textContent = 'Error: ' + (result.detail || result.error || 'Prediction failed');
+      return;
+    }
 
     resultDiv.style.display = 'block';
     
@@ -42,5 +58,7 @@ form.addEventListener('submit', async (e) => {
     resultDiv.className = 'result yes';
     resultDiv.textContent = 'Error: Could not get prediction';
     console.error(err);
+  } finally {
+    submitButton.disabled = false;
   }
 });
