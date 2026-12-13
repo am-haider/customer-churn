@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -21,6 +21,9 @@ try:
 except FileNotFoundError:
     print(f"Error: Model file not found at {model_path}")
     model = None
+except Exception as exc:  # e.g. a corrupt or incompatible pickle
+    print(f"Error: Could not load model from {model_path}: {exc}")
+    model = None
 
 app = FastAPI(title="Customer Churn Prediction API")
 
@@ -39,10 +42,15 @@ class customer_data(BaseModel):
     Contract_Length_encoded: Annotated[int, Field(ge=0, le=2)]
     Payment_Delay: Annotated[int, Field(ge=0)]
 
+@app.get("/health")
+def health():
+    return {"status": "ok", "model_loaded": model is not None}
+
+
 @app.post("/predict")
 def predict_churn(data: customer_data):
     if model is None:
-        return {"error": "Model not loaded"}
+        raise HTTPException(status_code=503, detail="Model not loaded")
 
     features = np.array([[data.Gender_encoded,
                           data.Subscription_Type_encoded,
@@ -56,4 +64,4 @@ def predict_churn(data: customer_data):
 # MUST be added after all other routes
 app.mount("/", StaticFiles(directory=frontend_path, html=True), name="frontend")
 
-
+
