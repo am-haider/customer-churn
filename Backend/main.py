@@ -57,11 +57,18 @@ def predict_churn(data: customer_data):
                           data.Contract_Length_encoded,
                           data.Payment_Delay]])
 
-    prediction = int(model.predict(features)[0])
+    try:
+        prediction = int(model.predict(features)[0])
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail="Prediction failed") from exc
     return {"churn_prediction": prediction}
 
 # Serve static files from Frontend directory at the root
 # MUST be added after all other routes
-app.mount("/", StaticFiles(directory=frontend_path, html=True), name="frontend")
+if os.path.isdir(frontend_path):
+    app.mount("/", StaticFiles(directory=frontend_path, html=True), name="frontend")
+else:
+    print(f"Warning: Frontend not found at {frontend_path}; API routes only")
+
 
 
