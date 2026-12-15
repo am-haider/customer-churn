@@ -45,8 +45,12 @@ the API at startup.
 ## Web app
 
 - `Backend/main.py` — FastAPI app. `POST /predict` takes the four encoded
-  features and returns `{"churn_prediction": 0 or 1}`. The static frontend
-  is served from the same app.
+  features and returns `{"churn_prediction": 0 or 1}`; invalid encoded
+  values or a negative payment delay are rejected with a 422 response, and
+  if the model failed to load the endpoint returns 503. `GET /health`
+  reports `{"status": "ok", "model_loaded": true/false}` for uptime
+  checks. The static frontend is served from the same app when the
+  `Frontend/` folder is present.
 - `Frontend/` — `index.html`, `function.js`, `style.css`: a form that calls
   the API and shows the prediction.
 - `Procfile` — runs the app with uvicorn (deployable to Railway/Heroku).
@@ -65,3 +69,4 @@ the dataset path in the second cell to
 `Backend/customer_churn_dataset-testing-master.csv` (it currently points
 to a local Windows path), then run all cells — the notebook rewrites
 `model.pkl`.
+
