@@ -2,14 +2,24 @@ const form = document.getElementById('churnForm');
 const resultDiv = document.getElementById('result');
 const submitButton = form.querySelector('button[type="submit"]');
 
+// FastAPI validation errors (422) return detail as a list of objects,
+// while other errors return it as a string. Handle both shapes.
+function formatDetail(detail) {
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail)) {
+    return detail.map((item) => item.msg || JSON.stringify(item)).join('; ');
+  }
+  return '';
+}
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
 
   const data = {
-    Gender_encoded: parseInt(document.getElementById('gender').value),
-    Subscription_Type_encoded: parseInt(document.getElementById('subscription').value),
-    Contract_Length_encoded: parseInt(document.getElementById('contract').value),
-    Payment_Delay: parseInt(document.getElementById('delay').value)
+    Gender_encoded: parseInt(document.getElementById('gender').value, 10),
+    Subscription_Type_encoded: parseInt(document.getElementById('subscription').value, 10),
+    Contract_Length_encoded: parseInt(document.getElementById('contract').value, 10),
+    Payment_Delay: parseInt(document.getElementById('delay').value, 10)
   };
 
   if (Number.isNaN(data.Payment_Delay) || data.Payment_Delay < 0) {
@@ -32,7 +42,7 @@ form.addEventListener('submit', async (e) => {
     if (!response.ok) {
       resultDiv.style.display = 'block';
       resultDiv.className = 'result yes';
-      resultDiv.textContent = 'Error: ' + (result.detail || result.error || 'Prediction failed');
+      resultDiv.textContent = 'Error: ' + (formatDetail(result.detail) || result.error || 'Prediction failed');
       return;
     }
 
