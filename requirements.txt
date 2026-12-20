@@ -4,4 +4,4 @@ pydantic
 scikit-learn
 pandas
 numpy
-gunicorn
+aiofiles
