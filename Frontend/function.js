@@ -22,7 +22,19 @@ form.addEventListener('submit', async (e) => {
     Payment_Delay: parseInt(document.getElementById('delay').value, 10)
   };
 
-  if (Number.isNaN(data.Payment_Delay) || data.Payment_Delay < 0) {
+  const encodedFields = [
+    data.Gender_encoded,
+    data.Subscription_Type_encoded,
+    data.Contract_Length_encoded,
+  ];
+  if (encodedFields.some((value) => !Number.isInteger(value))) {
+    resultDiv.style.display = 'block';
+    resultDiv.className = 'result yes';
+    resultDiv.textContent = 'Please choose an option in every field';
+    return;
+  }
+
+  if (!Number.isInteger(data.Payment_Delay) || data.Payment_Delay < 0) {
     resultDiv.style.display = 'block';
     resultDiv.className = 'result yes';
     resultDiv.textContent = 'Please enter a payment delay of 0 or more days';
@@ -30,11 +42,15 @@ form.addEventListener('submit', async (e) => {
   }
 
   submitButton.disabled = true;
+  // Do not leave the form disabled forever if the server never replies.
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 30000);
   try {
     const response = await fetch('/predict', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(data)
+      body: JSON.stringify(data),
+      signal: controller.signal
     });
 
     const result = await response.json().catch(() => ({}));
@@ -66,9 +82,12 @@ form.addEventListener('submit', async (e) => {
   } catch (err) {
     resultDiv.style.display = 'block';
     resultDiv.className = 'result yes';
-    resultDiv.textContent = 'Error: Could not get prediction';
+    resultDiv.textContent = err.name === 'AbortError'
+      ? 'Error: Prediction timed out. Please try again.'
+      : 'Error: Could not get prediction';
     console.error(err);
   } finally {
+    clearTimeout(timeoutId);
     submitButton.disabled = false;
   }
 });
