@@ -42,6 +42,12 @@ Logistic regression, trained in `Backend/mechine_learning.ipynb`:
 The trained model is saved as `model.pkl` at the repo root and loaded by
 the API at startup.
 
+See [`MODEL_CARD.md`](MODEL_CARD.md) for the model details and its
+limitations — in particular, only 4 of the 12 dataset columns are used
+as features, so signals such as tenure, support calls and total spend
+are not seen by the model, and the API returns only the predicted class,
+not a probability.
+
 ## Web app
 
 - `Backend/main.py` — FastAPI app. `POST /predict` takes the four encoded
