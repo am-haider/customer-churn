@@ -45,6 +45,26 @@ reported, and the API returns only the predicted class
   if the model failed to load it returns 503. `GET /health` reports
   whether the model loaded.
 
+## API
+
+`GET /health` reports whether the model loaded. `POST /predict` takes
+the four encoded features as JSON, for example:
+
+```json
+{
+  "Gender_encoded": 0,
+  "Subscription_Type_encoded": 1,
+  "Contract_Length_encoded": 2,
+  "Payment_Delay": 5
+}
+```
+
+`Gender_encoded` must be 0–1, `Subscription_Type_encoded` and
+`Contract_Length_encoded` must be 0–2, and `Payment_Delay` must not be
+negative; values outside those ranges are rejected with a 422 response.
+The reply is `{"churn_prediction": 0 or 1}` (1 = churned, 0 = stayed),
+or a 503 response if the model failed to load.
+
 ## How to run
 
 ```bash
